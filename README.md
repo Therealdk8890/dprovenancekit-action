@@ -14,7 +14,10 @@ This action gates your pull requests on that record in two complementary modes:
    `VerificationReceipt` against the shared `claim-path-v1` invariant; fail when
    status is `incomplete` or `tampered`.
 
-Both modes post a sticky PR comment with the verdict. The path gate wraps the
+Both modes can post a sticky verdict on `pull_request` events when the token
+has write permission. Set `comment: "false"` for a read-only job.
+See the [working gate demo](https://github.com/Therealdk8890/dpk-gate-demo)
+for matching and deliberately regressed traces. The path gate wraps the
 server-less `dprovenancekit gate` CLI (**no hosted DProvenanceKit backend**).
 The receipt gate is **stdlib-only** and vendors Phase 0/1C golden vectors and
 schemas from
@@ -38,7 +41,7 @@ The synthetic example deliberately removes an instrumented `verify` step. Its ou
 | **DPK path gate** | PASS | **FAIL** |
 | **DPK Verification Receipt** | PASS | **FAIL (incomplete)** |
 
-1. Local: `pip install 'dprovenancekit==0.11.0' && python examples/observability-contrast/run_scoreboard.py`
+1. From a checkout of this repository with Python 3.9+, run `python -m pip install 'dprovenancekit==0.11.0' && python examples/observability-contrast/run_scoreboard.py`
 2. CI: **Actions → “Observability contrast demo”** — the log shows the mock checks passing and the DPK gates reporting `passed=false` on the regressed run; the workflow asserts that contrast and stays green.
 3. Read [the synthetic example](examples/observability-contrast/) and [the evidence-based proof plan](docs/RELEASE_ASSURANCE_PROOF_PLAN.md).
 
@@ -131,9 +134,9 @@ it does not replace it.
 - **Action:** pin to a **commit SHA** (preferred for supply-chain review) or a
   release tag. Avoid floating `@main`.
   ```yaml
-  uses: Therealdk8890/dprovenancekit-action@<commit-sha>   # preferred
-  # uses: Therealdk8890/dprovenancekit-action@v1.2.0      # exact release
-  # uses: Therealdk8890/dprovenancekit-action@v1          # floating major (currently v1.2.0)
+  uses: Therealdk8890/dprovenancekit-action@93555e4e05ebd9bdbb181eebcc7163528fa70d08   # v1.2.2
+  # uses: Therealdk8890/dprovenancekit-action@v1.2.2      # exact release
+  # uses: Therealdk8890/dprovenancekit-action@v1          # floating major, can move
   ```
 - `v1.2.0` is the first release with `gate-mode: receipt`, the Regression
   Intelligence outputs, and the `dprovenancekit==0.10.0` default. `v1.1.2` and
